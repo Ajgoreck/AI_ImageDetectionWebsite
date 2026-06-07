@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex AI Detector</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        /* Language switcher styles */
+        .lang-switcher {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .lang-switcher .nav-arrow {
+            transition: transform 0.2s;
+        }
+        .lang-switcher.open .nav-arrow {
+            transform: rotate(180deg);
+        }
+        .lang-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: #1a1a2e;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            overflow: hidden;
+            min-width: 110px;
+            z-index: 1000;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .lang-switcher.open .lang-dropdown {
+            display: block;
+        }
+        .lang-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .lang-option:hover {
+            background: rgba(255,255,255,0.08);
+        }
+        .lang-option.active {
+            color: #fff;
+            font-weight: 600;
+        }
+        /* Footer lang switcher */
+        .footer-lang-switcher {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .footer-lang-dropdown {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a2e;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            overflow: hidden;
+            min-width: 110px;
+            z-index: 1000;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .footer-lang-switcher.open .footer-lang-dropdown {
+            display: block;
+        }
+
+        /* ── Use-cases section ───────────────────────────────── */
+        .use-cases-section {
+            padding: 72px 20px 56px;
+            background: #f5f6fa;
+        }
+        .use-cases-title {
+            text-align: center;
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            font-weight: 700;
+            color: #111;
+            margin: 0 0 40px;
+            letter-spacing: -0.3px;
+        }
+        .use-cases-slider {
+            position: relative;
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .use-cases-viewport {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 18px;
+}
+        .use-cases-track {
+    width: 100%;
+    display: block !important;
+    transform: none !important;
+}
+
+.use-case-slide {
+    display: none !important;
+    width: 100%;
+}
+
+.use-case-slide.active {
+    display: block !important;
+}
+
+        .use-case-card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 2px 18px rgba(0,0,0,0.07);
+            display: flex;
+            align-items: center;
+            gap: 0;
+            min-height: 460px;
+            overflow: hidden;
+        }
+        .use-case-text {
+            flex: 1 1 0;
+            padding: 64px 70px 44px 48px;
+        }
+        .use-case-text h3 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #111;
+            margin: 0 0 14px;
+        }
+        .use-case-text p {
+            font-size: 1rem;
+	    max-width: 520px;
+            color: #555;
+            line-height: 1.65;
+            margin: 0;
+        }
+        .use-case-images {
+            flex: 0 0 380px;
+	    height: 460px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            height: 100%;
+            position: relative;
+        }
+        .use-case-img-wrap {
+            position: relative;
+            flex: 1 1 50%;
+            overflow: hidden;
+        }
+        .use-case-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .uc-badge {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #fff;
+            background: rgba(0,0,0,0.45);
+            padding: 2px 8px;
+            border-radius: 20px;
+            z-index: 2;
+            letter-spacing: 0.3px;
+        }
+        /* Arrow buttons */
+        .use-cases-arrow {
+            background: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.10);
+            color: #555;
+            transition: box-shadow 0.18s, color 0.18s, transform 0.18s;
+            flex-shrink: 0;
+        }
+        .use-cases-arrow:hover {
+            box-shadow: 0 4px 18px rgba(0,0,0,0.15);
+            color: #111;
+            transform: scale(1.08);
+        }
+        .use-cases-arrow svg {
+            width: 18px;
+            height: 18px;
+        }
+        /* Dots */
+        .use-cases-dots {
+            display: flex;
+            gap: 7px;
+            justify-content: center;
+        }
+        .uc-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ccc;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .uc-dot.active {
+            background: #6c47ff;
+            transform: scale(1.3);
+        }
+        /* Mobile */
+        @media (max-width: 640px) {
+            .use-case-card {
+                flex-direction: column;
+                min-height: unset;
+            }
+            .use-case-images {
+                flex: 0 0 auto;
+                width: 100%;
+                flex-direction: row;
+                height: 180px;
+            }
+            .use-case-text {
+                padding: 28px 24px 20px;
+            }
+        }
+        /* ───────────────────────────────────────────────────── */
+    </style>
+</head>
+<body>
+    <div class="homepage-shell">
+        <section class="hero-home" id="home">
+            <div class="hero-overlay"></div>
+
+            <header class="top-nav">
+                <div class="nav-left">
+                    <div class="brand-mark">A</div>
+                    <span class="brand-name">Apex</span>
+                </div>
+
+                <nav class="nav-center">
+                    <a href="#home">Home</a>
+                    <a href="#faq">FAQ</a>
+{#                    <a href="about">About Us</a>#}
+                </nav>
+
+                <div class="nav-right">
+    			<div class="lang-switcher" id="headerLangSwitcher">
+        			<img id="headerLangFlag" class="flag-img" src="/static/images/flags/us.svg" alt="English">
+        			<img class="nav-arrow-img" src="/static/images/flags/Down_Arrow_1.svg" alt="Open language menu">
+
+        			<div class="lang-dropdown">
+            				<div class="lang-option active" data-lang="en">
+                				<img class="flag-img" src="/static/images/flags/us.svg" alt="English">
+            				</div>
+
+           				<div class="lang-option" data-lang="lt">
+                				<img class="flag-img" src="/static/images/flags/lt.svg" alt="Lithuanian">
+            				</div>
+        			</div>
+    			</div>
+		</div>
+            </header>
+
+            <div class="hero-content">
+                <h1 data-i18n="hero_title">AI Media Detection Tool</h1>
+                <p data-i18n="hero_subtitle">
+                    Detect AI-generated or altered images in seconds.
+                    Precise pixel-level analysis with up to 90% accuracy, powered by advanced AI.
+                </p>
+
+                <section class="upload-section-modern">
+                    <form action="/detect" method="post" enctype="multipart/form-data" class="upload-form">
+                        <label class="upload-box-modern">
+                            <input id="imageInput" type="file" name="images" accept="image/*" multiple required>
+                            <div class="upload-box-inner">
+                                <div class="upload-main-icon">🖼</div>
+                                <h3 data-i18n="upload_drop">Drop your image here</h3>
+                                <p data-i18n="upload_or">or click on the button to select images</p>
+                                <span class="select-btn-modern" data-i18n="upload_select">Select File</span>
+                            </div>
+                        </label>
+
+                        <div class="preview-section">
+                            <div id="imagePreviews"></div>
+                        </div>
+
+                        <div class="analyze-wrap">
+                            <button type="submit" class="analyze-btn" data-i18n="upload_analyze">Analyze Images</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </section>
+<section class="results-section" id="results"{% if not uploaded_images %} style="display:none"{% endif %}>
+    <div class="results-container">
+        <div class="results-slider" id="resultsSlider">
+
+            <button type="button" class="slider-arrow slider-arrow-left" id="prevResult">‹</button>
+
+            <div class="results-track-wrapper">
+                <div class="results-track" id="resultsTrack">
+                    {% for image in (uploaded_images or []) %}
+                    <div class="result-slide">
+                        <div class="result-card-new">
+
+                            <div class="result-image-box result-image-wrapper">
+    <img class="downloadable-result-image result-image" src="{{ image.url }}" alt="Result image" data-mask='{{ image.result.mask | tojson }}'>
+    <canvas class="mask-canvas"></canvas>
+</div>
+                            <div class="result-info-box">
+                                <div class="result-percentage">
+                                    <span class="percent">{{ image.result.score }}%</span>
+                                    <span class="label" data-i18n="result_ai_prob">/ AI probability</span>
+                                </div>
+
+                                <div class="result-block">
+                                    <h3 data-i18n="result_desc_title">Description</h3>
+                                    <p data-i18n="result_desc_text">
+                                        This image was analyzed by the system.
+                                        The current result is hardcoded for prototype demonstration.
+                                    </p>
+                                </div>
+                                <div class="result-buttons">
+                                    <button type="button" class="delete-result-btn" data-i18n="result_delete">Delete</button>
+                                    <button type="button" class="download-btn" data-i18n="result_download">Download</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="button" class="slider-arrow slider-arrow-right" id="nextResult">›</button>
+        </div>
+
+        <div class="results-dots" id="resultsDots">
+            {% for image in (uploaded_images or []) %}
+            <button type="button" class="dot {% if loop.first %}active{% endif %}" data-index="{{ loop.index0 }}"></button>
+            {% endfor %}
+        </div>
+    </div>
+</section>        
+<main class="home-content">
+            <section class="about-home-block">
+                <div class="about-home-text">
+                    <h2 data-i18n="about_title">What's Apex AI Detector about</h2>
+                    <p data-i18n="about_p1">
+                        Misinformation spreads fast - especially through images.
+                        <strong>Apex</strong> was created to help you verify visual content quickly, clearly, and with confidence.
+                    </p>
+
+                    <p data-i18n="about_p2">
+                        The platform uses multiple AI models to analyze images and detect patterns,
+                        inconsistencies, and artifacts that reveal whether content is generated or manipulated.
+                    </p>
+
+                    <p data-i18n="about_p3">
+                        It combines model predictions with pixel-level analysis to deliver both a clearer verdict
+                        and visual explanations of suspicious areas.
+                    </p>
+                </div>
+
+                <div class="about-home-visual">
+                    <div class="before-after-card">
+                        <div class="before-side">
+                            <span class="badge-label" data-i18n="before">Before</span>
+                            <img src="/static/images/poster-before.jpg" alt="Before detection">
+                        </div>
+                        <div class="after-side">
+                            <span class="badge-label" data-i18n="after">After</span>
+                            <img src="/static/images/poster-after.jpg?v=2" alt="After detection">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {% if error %}
+                <div class="error-box">
+                    {{ error }}
+                </div>
+            {% endif %}
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2423058197413791"
+     crossorigin="anonymous"></script>
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-2423058197413791"
+     data-ad-slot="4084383146"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+         </main>
+	     <section class="ai-tech-band">
+    <div class="ai-tech-wrapper">
+        <section class="ai-tech-section">
+        <div class="ai-tech-header">
+            <h2 data-i18n="tech_title">Latest technologies in AI analysis</h2>
+            <p data-i18n="tech_subtitle">
+                Apex brings together advanced AI image analysis technologies in one system.
+                While many similar tools provide limited functionality or paid access,
+                Apex combines practical features, explainable output, and accessibility in one workflow.
+            </p>
+        </div>
+
+        <div class="ai-tech-cards-area">
+            <div class="tech-card tech-card-dark tech-card-free">
+                <div class="tech-icon">⌖</div>
+                <h3 data-i18n="tech_free_title">Completely free to use</h3>
+                <p data-i18n="tech_free_desc">
+                    Upload and analyze images without any cost. No subscriptions,
+                    no hidden fees — just full access for everyone.
+                </p>
+            </div>
+
+            <div class="tech-card tech-card-purple tech-card-bulk">
+                <div class="tech-icon">🖼</div>
+                <h3 data-i18n="tech_bulk_title">Bulk image upload</h3>
+                <p data-i18n="tech_bulk_desc">
+                    Upload multiple images at once and receive a combined result,
+                    significantly speeding up the process.
+                </p>
+            </div>
+
+            <div class="tech-card tech-card-dark tech-card-speed">
+                <div class="tech-icon">◌</div>
+                <h3 data-i18n="tech_speed_title">Fast analysis in seconds</h3>
+                <p data-i18n="tech_speed_desc">
+                    Get accurate results in just a few seconds. Our system is optimized
+                    for speed without sacrificing quality.
+                </p>
+            </div>
+
+            <div class="tech-card tech-card-purple tech-card-pixel">
+                <div class="tech-icon">▣</div>
+                <h3 data-i18n="tech_pixel_title">Pixel-level detection</h3>
+                <p data-i18n="tech_pixel_desc">
+                    Our system analyzes every pixel to detect subtle patterns,
+                    inconsistencies, and hidden AI artifacts invisible to the human eye.
+                </p>
+            </div>
+        </div>
+	<div class="ai-tools-strip">
+    <p class="ai-tools-left" data-i18n="tools_left">Recognizes content from leading AI tools</p>
+
+    <div class="ai-tools-icons">
+        <div class="ai-tool-icon">🍌</div>
+        <div class="ai-tool-icon">⌘</div>
+        <div class="ai-tool-icon">✦</div>
+
+        <div class="ai-tool-center">
+            <div class="ai-tool-glow"></div>
+            <div class="ai-tool-main-icon">◎</div>
+        </div>
+
+        <div class="ai-tool-icon">🦎</div>
+        <div class="ai-tool-icon">⛵</div>
+        <div class="ai-tool-icon">✳</div>
+    </div>
+
+    <p class="ai-tools-right" data-i18n="tools_right">Delivers clear and reliable verification</p>
+</div>
+
+<div class="pixel-detection-block">
+    <div class="pixel-visual">
+        <div class="pixel-grid">
+            <span class="pixel-box pixel-box-1"></span>
+            <span class="pixel-box pixel-box-2"></span>
+            <span class="pixel-box pixel-box-3"></span>
+            <span class="pixel-box pixel-box-4"></span>
+            <span class="pixel-box pixel-box-5"></span>
+            <span class="pixel-box pixel-box-6"></span>
+            <span class="pixel-box pixel-box-7"></span>
+        </div>
+    </div>
+
+    <div class="pixel-content">
+        <h3 data-i18n="pixel_title">Pixel-level detection</h3>
+        <p data-i18n="pixel_p1">
+            Our system analyzes every pixel of the image to detect subtle patterns
+            and inconsistencies invisible to the human eye.
+        </p>
+        <p data-i18n="pixel_p2">
+            It identifies traces of AI generation, compression artifacts, and
+            unnatural textures, and highlights suspicious regions to provide clear
+            and reliable results.
+        </p>
+
+        <a href="#home" class="pixel-cta-btn" data-i18n="pixel_cta">Try now</a>
+    </div>
+</div>
+    </section>
+</div>
+</section>
+<main class="home-content">
+            <section class="standout-section">
+    <h2 data-i18n="standout_title">What makes us stand out</h2>
+
+    <div class="standout-table">
+        <div class="standout-header standout-row">
+            <div class="standout-feature"></div>
+            <div class="standout-col apex-col">Apex</div>
+            <div class="standout-col" data-i18n="standout_comp1">Copyleaks</div>
+            <div class="standout-col" data-i18n="standout_comp2">ArtingAi</div>
+        </div>
+
+        <div class="standout-row">
+            <div class="standout-feature" data-i18n="standout_f1">Completely free access</div>
+            <div class="standout-col">✓</div>
+            <div class="standout-col">✓</div>
+            <div class="standout-col">✕</div>
+        </div>
+
+        <div class="standout-row">
+            <div class="standout-feature" data-i18n="standout_f3">Bulk image upload</div>
+            <div class="standout-col">✓</div>
+            <div class="standout-col">✕</div>
+            <div class="standout-col">✕</div>
+        </div>	
+
+        <div class="standout-row">
+            <div class="standout-feature" data-i18n="standout_f6">Advanced pixel-level detection</div>
+            <div class="standout-col">✓</div>
+            <div class="standout-col">✓</div>
+            <div class="standout-col">✕</div>
+        </div>
+
+        <div class="standout-row">
+            <div class="standout-feature" data-i18n="standout_f4">Decision description</div>
+            <div class="standout-col">✓</div>
+            <div class="standout-col">✓</div>
+            <div class="standout-col">✕</div>
+        </div>
+
+        <div class="standout-row">
+            <div class="standout-feature" data-i18n="standout_f7">No sign-up required</div>
+            <div class="standout-col">✓</div>
+            <div class="standout-col">✓</div>
+            <div class="standout-col">✕</div>
+        </div>
+	
+        <div class="standout-row">
+            <div class="standout-feature" data-i18n="standout_f5">History of analysis results</div>
+            <div class="standout-col">✕</div>
+            <div class="standout-col">✕</div>
+            <div class="standout-col">✕</div>
+        </div>
+
+    </div>
+
+    <div class="standout-stats">
+        <div class="standout-stat">
+            <h3>90%</h3>
+            <p data-i18n="stat_accuracy">Accuracy</p>
+        </div>
+
+        <div class="standout-divider"></div>
+
+        <div class="standout-stat">
+            <h3>∞</h3>
+            <p data-i18n="stat_checks">Checks</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+ use-case slider
+═══════════════════════════════════════════════════════════ -->
+<section class="use-cases-section">
+    <h2 class="use-cases-title" data-i18n="usecases_title">Where AI Image detection matters</h2>
+
+    <div class="use-cases-slider">
+        <!-- UP arrow -->
+        <button type="button" class="use-cases-arrow use-cases-arrow-up" id="ucPrev" aria-label="Previous">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+
+        <div class="use-cases-viewport">
+            <div class="use-cases-track" id="ucTrack">
+
+                <!-- Slide 1 — Journalism -->
+                <div class="use-case-slide">
+                    <div class="use-case-card">
+                        <div class="use-case-text">
+                            <h3 data-i18n="uc1_title">Journalism &amp; Media</h3>
+                            <p data-i18n="uc1_desc">Verify images before publication and prevent the spread of AI-generated misinformation. Maintain credibility and protect audience trust.</p>
+                        </div>
+                        <div class="use-case-images">
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-before" data-i18n="before">Before</span>
+                                <img src="/static/images/Journalism-before.png" alt="Journalism before">
+                            </div>
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-after" data-i18n="after">After</span>
+                                <img src="/static/images/Analyzed_Images.png" alt="Journalism after">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 — Social Media -->
+                <div class="use-case-slide">
+                    <div class="use-case-card">
+                        <div class="use-case-text">
+                            <h3 data-i18n="uc2_title">Everyday Users &amp; Social Media</h3>
+                            <p data-i18n="uc2_desc">Use our tool to verify images you see on social media, messaging apps, or websites. Make sure what you share and trust is real — not AI-generated or manipulated content.</p>
+                        </div>
+                        <div class="use-case-images">
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-before" data-i18n="before">Before</span>
+                                <img src="/static/images/Original_Images.png" alt="Social media before">
+                            </div>
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-after" data-i18n="after">After</span>
+                                <img src="/static/images/Analyzed_Ring.png" alt="Social media after">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3 — Identity -->
+                <div class="use-case-slide">
+                    <div class="use-case-card">
+                        <div class="use-case-text">
+                            <h3 data-i18n="uc3_title">Identity &amp; Document Verification</h3>
+                            <p data-i18n="uc3_desc">Detect AI-generated IDs and manipulated documents. Reduce fraud risks in onboarding, verification, and compliance processes.</p>
+                        </div>
+                        <div class="use-case-images">
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-before" data-i18n="before">Before</span>
+                                <img src="/static/images/Orig_doc.png" alt="Document before">
+                            </div>
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-after" data-i18n="after">After</span>
+                                <img src="/static/images/Analyzed_doc.png" alt="Document after">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 4 — Education -->
+                <div class="use-case-slide">
+                    <div class="use-case-card">
+                        <div class="use-case-text">
+                            <h3 data-i18n="uc4_title">Education &amp; Research</h3>
+                            <p data-i18n="uc4_desc">Detect AI-generated images in academic work and research materials. Promote integrity and prevent misuse of synthetic content.</p>
+                        </div>
+                        <div class="use-case-images">
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-before" data-i18n="before">Before</span>
+                                <img src="/static/images/Original_ed.png" alt="Education before">
+                            </div>
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-after" data-i18n="after">After</span>
+                                <img src="/static/images/Analyzed_ed.png" alt="Education after">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 5 — E-commerce -->
+                <div class="use-case-slide">
+                    <div class="use-case-card">
+                        <div class="use-case-text">
+                            <h3 data-i18n="uc5_title">E-commerce &amp; Retail</h3>
+                            <p data-i18n="uc5_desc">Detect fake product images and AI-generated listings. Ensure customers see authentic visuals and reduce fraud in online marketplaces.</p>
+                        </div>
+                        <div class="use-case-images">
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-before" data-i18n="before">Before</span>
+                                <img src="/static/images/original-image-3.png" alt="E-commerce before">
+                            </div>
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-after" data-i18n="after">After</span>
+                                <img src="/static/images/Analyzed_e.png" alt="E-commerce after">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 6 — Law Enforcement -->
+                <div class="use-case-slide">
+                    <div class="use-case-card">
+                        <div class="use-case-text">
+                            <h3 data-i18n="uc6_title">Law Enforcement &amp; Investigations</h3>
+                            <p data-i18n="uc6_desc">Analyze digital evidence and identify manipulated or synthetic images. Support investigations with reliable visual verification tools.</p>
+                        </div>
+                        <div class="use-case-images">
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-before" data-i18n="before">Before</span>
+                                <img src="/static/images/Original_car.png" alt="Law enforcement before">
+                            </div>
+                            <div class="use-case-img-wrap">
+                                <span class="uc-badge uc-badge-after" data-i18n="after">After</span>
+                                <img src="/static/images/Analyzed_car.png" alt="Law enforcement after">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /use-cases-track -->
+        </div><!-- /use-cases-viewport -->
+
+        <!-- DOWN arrow -->
+        <button type="button" class="use-cases-arrow use-cases-arrow-down" id="ucNext" aria-label="Next">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <!-- Dots -->
+        <div class="use-cases-dots" id="ucDots">
+            <span class="uc-dot active"></span>
+            <span class="uc-dot"></span>
+            <span class="uc-dot"></span>
+            <span class="uc-dot"></span>
+            <span class="uc-dot"></span>
+            <span class="uc-dot"></span>
+        </div>
+    </div>
+</section>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2423058197413791"
+     crossorigin="anonymous"></script>
+<!-- Ad -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-2423058197413791"
+     data-ad-slot="4084383146"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+            <section class="faq-preview-section" id="faq">
+    <h2 data-i18n="faq_title">Frequently Asked Questions</h2>
+
+    <div class="faq-list">
+        <div class="faq-item">
+            <button class="faq-question" type="button">
+                <span data-i18n="faq_q1">How accurate is the detection?</span>
+                <span class="faq-icon">⌄</span>
+            </button>
+            <div class="faq-answer">
+                <p data-i18n="faq_a1">
+                    Our system achieves high accuracy by combining multiple AI models and pixel-level analysis. Based on internal testing, the detection accuracy reaches approximately 90% or higher, and continues to improve as new data and models are integrated.
+                </p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-question" type="button">
+                <span data-i18n="faq_q2">How long does it take for the detector to show results/what's the reason?</span>
+                <span class="faq-icon">⌄</span>
+            </button>
+            <div class="faq-answer">
+                <p data-i18n="faq_a2">
+                    Detection typically takes just a few seconds. The processing time depends on image size and system load, but our optimized pipeline ensures fast and efficient analysis without compromising accuracy.
+                </p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-question" type="button">
+                <span data-i18n="faq_q3">Is my uploaded image stored in the database?</span>
+                <span class="faq-icon">⌄</span>
+            </button>
+            <div class="faq-answer">
+                <p data-i18n="faq_a3">
+                    No, we are highly concerned about your privacy and safety. Images you upload are never stored or sent to 3rd parties.
+                </p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-question" type="button">
+                <span data-i18n="faq_q4">What types of images can I upload?</span>
+                <span class="faq-icon">⌄</span>
+            </button>
+            <div class="faq-answer">
+                <p data-i18n="faq_a4">
+                    You can upload most common image formats, such as JPG, PNG, WEBP, MOV, and MKV.
+The system works with a wide range of images and media from social media, online platforms, and news sources.
+                </p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-question" type="button">
+                <span data-i18n="faq_q5">Why might the detector be wrong?</span>
+                <span class="faq-icon">⌄</span>
+            </button>
+            <div class="faq-answer">
+                <p data-i18n="faq_a5">
+                  While our system is designed to be accurate, no AI model is perfect. Results may be affected by factors such as image quality, compression, editing, or very advanced AI-generated content. We recommend using the tool as a supporting decision system, especially in critical cases.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+    </div>
+    </main>
+
+<!-- Loading Overlay -->
+<div id="analyzingOverlay" class="analyzing-overlay" aria-hidden="true">
+    <div class="analyzing-card">
+        <div class="analyzing-spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring spinner-ring--mid"></div>
+            <div class="spinner-ring spinner-ring--inner"></div>
+        </div>
+        <p class="analyzing-label" id="analyzingLabel" data-i18n="overlay_label">Analyzing images…</p>
+        <p class="analyzing-sub" id="analyzingSub" data-i18n="overlay_sub">Running pixel-level detection</p>
+        <div class="analyzing-progress-wrap">
+            <div class="analyzing-progress-bar" id="analyzingProgress"></div>
+        </div>
+        <p class="analyzing-percent" id="analyzingPercent">0%</p>
+    </div>
+</div>
+
+    <script>
+    // ═══════════════════════════════════════════════════════════════
+    // TRANSLATIONS
+    // ═══════════════════════════════════════════════════════════════
+    const translations = {
+        en: {
+            nav_home: "Home",
+            nav_faq: "FAQ",
+            nav_about: "About Us",
+            hero_title: "AI Media Detection Tool",
+            hero_subtitle: "Detect AI-generated or altered images in seconds. Precise pixel-level analysis with up to 90% accuracy, powered by advanced AI.",
+            upload_drop: "Drop your image here",
+            upload_or: "or click on the button to select images",
+            upload_select: "Select File",
+            upload_analyze: "Analyze Images",
+            result_ai_prob: "/ AI probability",
+            result_desc_title: "Description",
+            result_desc_text: "This image was analyzed by the system. The current result is hardcoded for prototype demonstration.",
+            result_delete: "Delete",
+            result_download: "Download",
+            about_title: "What's Apex AI Detector about",
+            about_p1: 'Misinformation spreads fast - especially through images. <strong>Apex</strong> was created to help you verify visual content quickly, clearly, and with confidence.',
+            about_p2: "The platform uses multiple AI models to analyze images and detect patterns, inconsistencies, and artifacts that reveal whether content is generated or manipulated.",
+            about_p3: "It combines model predictions with pixel-level analysis to deliver both a clearer verdict and visual explanations of suspicious areas.",
+            before: "Before",
+            after: "After",
+            tech_title: "Latest technologies in AI analysis",
+            tech_subtitle: "Apex brings together advanced AI image analysis technologies in one system. While many similar tools provide limited functionality or paid access, Apex combines practical features, explainable output, and accessibility in one workflow.",
+            tech_free_title: "Completely free to use",
+            tech_free_desc: "Upload and analyze images without any cost. No subscriptions, no hidden fees — just full access for everyone.",
+            tech_bulk_title: "Bulk image upload",
+            tech_bulk_desc: "Upload multiple images at once and receive a combined result, significantly speeding up the process.",
+            tech_speed_title: "Fast analysis in seconds",
+            tech_speed_desc: "Get accurate results in just a few seconds. Our system is optimized for speed without sacrificing quality.",
+            tech_pixel_title: "Pixel-level detection",
+            tech_pixel_desc: "Our system analyzes every pixel to detect subtle patterns, inconsistencies, and hidden AI artifacts invisible to the human eye.",
+            tools_left: "Recognizes content from leading AI tools",
+            tools_right: "Delivers clear and reliable verification",
+            pixel_title: "Pixel-level detection",
+            pixel_p1: "Our system analyzes every pixel of the image to detect subtle patterns and inconsistencies invisible to the human eye.",
+            pixel_p2: "It identifies traces of AI generation, compression artifacts, and unnatural textures, and highlights suspicious regions to provide clear and reliable results.",
+            pixel_cta: "Try now",
+            standout_title: "What makes us stand out",
+            standout_comp1: "Copyleaks",
+            standout_comp2: "ArtingAi",
+            standout_f1: "Completely free access",
+            standout_f2: "Instant analysis",
+            standout_f3: "Bulk image upload",
+            standout_f4: "Decision description",
+            standout_f5: "History of analysis results",
+            standout_f6: "Advanced pixel-level detection",
+            standout_f7: "No sign-up required",
+            stat_accuracy: "Accuracy",
+            stat_checks: "Checks",
+            faq_title: "Frequently Asked Questions",
+            faq_q1: "How accurate is the detection?",
+            faq_a1: "Our system achieves high accuracy by combining multiple AI models and pixel-level analysis. Based on internal testing, the detection accuracy reaches approximately 90% or higher, and continues to improve as new data and models are integrated.",
+            faq_q2: "How long does it take for the detector to show results/what's the reason?",
+            faq_a2: "Detection typically takes just a few seconds. The processing time depends on image size and system load, but our optimized pipeline ensures fast and efficient analysis without compromising accuracy.",
+            faq_q3: "Is my uploaded image stored in the database?",
+            faq_a3: "No, we are highly concerned about your privacy and safety. Images you upload are never stored or sent to 3rd parties.",
+            faq_q4: "What types of images can I upload?",
+            faq_a4: "You can upload most common image formats, such as JPG, PNG, WEBP, MOV, and MKV. The system works with a wide range of images and media from social media, online platforms, and news sources.",
+            faq_q5: "Why might the detector be wrong?",
+            faq_a5: "While our system is designed to be accurate, no AI model is perfect. Results may be affected by factors such as image quality, compression, editing, or very advanced AI-generated content. We recommend using the tool as a supporting decision system, especially in critical cases.",
+            overlay_label: "Analyzing images…",
+            overlay_sub: "Running pixel-level detection",
+            footer_home: "Home",
+            footer_results: "My Results",
+            footer_about: "About Us",
+            footer_copy: "Copyright © 2026 APEX Software | All Rights Reserved",
+            usecases_title: "Where AI Image Detection Matters",
+            uc1_title: "Journalism & Media",
+            uc1_desc: "Verify images before publication and prevent the spread of AI-generated misinformation. Maintain credibility and protect audience trust.",
+            uc2_title: "Everyday Users & Social Media",
+            uc2_desc: "Use our tool to verify images you see on social media, messaging apps, or websites. Make sure what you share and trust is real — not AI-generated or manipulated content.",
+            uc3_title: "Identity & Document Verification",
+            uc3_desc: "Detect AI-generated IDs and manipulated documents. Reduce fraud risks in onboarding, verification, and compliance processes.",
+            uc4_title: "Education & Research",
+            uc4_desc: "Detect AI-generated images in academic work and research materials. Promote integrity and prevent misuse of synthetic content.",
+            uc5_title: "E-commerce & Retail",
+            uc5_desc: "Detect fake product images and AI-generated listings. Ensure customers see authentic visuals and reduce fraud in online marketplaces.",
+            uc6_title: "Law Enforcement & Investigations",
+            uc6_desc: "Analyze digital evidence and identify manipulated or synthetic images. Support investigations with reliable visual verification tools.",
+            analyzing_progress: (i, total) => `Analyzing image ${i} of ${total}…`,
+            network_error: "Network error. Please try again.",
+        },
+        lt: {
+            nav_home: "Pagrindinis",
+            nav_faq: "D.U.K.",
+            nav_about: "Apie Mus",
+            hero_title: "DI Medijos Aptikimo Įrankis",
+            hero_subtitle: "Aptikite DI sukurtus ar pakeistus vaizdus per kelias sekundes. Tikslinga pikselių lygio analizė iki 90% tikslumu, pagrįsta pažangia dirbtinio intelekto technologija.",
+            upload_drop: "Numeskite vaizdą čia",
+            upload_or: "arba spustelėkite mygtuką, kad pasirinktumėte vaizdus",
+            upload_select: "Pasirinkti Failą",
+            upload_analyze: "Analizuoti Vaizdus",
+            result_ai_prob: "/ DI tikimybė",
+            result_desc_title: "Aprašymas",
+            result_desc_text: "Šis vaizdas buvo išanalizuotas sistemos. Dabartinis rezultatas yra užkoduotas prototipo demonstracijai.",
+            result_delete: "Ištrinti",
+            result_download: "Atsisiųsti",
+            about_title: "Kas yra Apex DI Detektorius",
+            about_p1: 'Dezinformacija plinta greitai – ypač per vaizdus. <strong>Apex</strong> sukurtas tam, kad padėtų jums greitai, aiškiai ir užtikrintai patikrinti vaizdinį turinį.',
+            about_p2: "Platforma naudoja kelis DI modelius vaizdams analizuoti ir aptikti šablonus, neatitikimus bei artefaktus, kurie atskleidžia, ar turinys yra sugeneruotas arba manipuliuotas.",
+            about_p3: "Ji derina modelių prognozes su pikselių lygio analize, kad pateiktų aiškesnį verdiktą ir vizualinius įtartinų sričių paaiškinimus.",
+            before: "Prieš",
+            after: "Po",
+            tech_title: "Naujausios DI analizės technologijos",
+            tech_subtitle: "Apex sujungia pažangias DI vaizdų analizės technologijas į vieną sistemą. Tuo tarpu daugelis panašių įrankių siūlo ribotą funkcionalumą arba mokamą prieigą, Apex sujungia praktines funkcijas, paaiškinamą išvestį ir prieinamumą viename darbo sraute.",
+            tech_free_title: "Visiškai nemokama naudoti",
+            tech_free_desc: "Įkelkite ir analizuokite vaizdus be jokių išlaidų. Jokių prenumeratų, jokių paslėptų mokesčių — tik pilna prieiga visiems.",
+            tech_bulk_title: "Masinis vaizdų įkėlimas",
+            tech_bulk_desc: "Įkelkite kelis vaizdus iš karto ir gaukite bendrą rezultatą, žymiai pagreitindami procesą.",
+            tech_speed_title: "Greita analizė per sekundes",
+            tech_speed_desc: "Gaukite tikslius rezultatus vos per kelias sekundes. Mūsų sistema optimizuota greitumui neaukojant kokybės.",
+            tech_pixel_title: "Pikselių lygio aptikimas",
+            tech_pixel_desc: "Mūsų sistema analizuoja kiekvieną pikselį, kad aptiktų subtilių šablonų, neatitikimų ir paslėptų DI artefaktų, nematomų žmogaus akiai.",
+            tools_left: "Atpažįsta turinį iš pirmaujančių DI įrankių",
+            tools_right: "Teikia aiškų ir patikimą patikrinimą",
+            pixel_title: "Pikselių lygio aptikimas",
+            pixel_p1: "Mūsų sistema analizuoja kiekvieną vaizdo pikselį, kad aptiktų subtilių šablonų ir neatitikimų, nematomų žmogaus akiai.",
+            pixel_p2: "Ji identifikuoja DI generavimo pėdsakus, suspaudimo artefaktus ir nenatūralias faktūras bei paryškina įtartinas sritis, kad pateiktų aiškius ir patikimus rezultatus.",
+            pixel_cta: "Išbandyti dabar",
+            standout_title: "Kas mus išskiria",
+            standout_comp1: "Konk. #1",
+            standout_comp2: "Konk. #2",
+            standout_f1: "Visiškai nemokama prieiga",
+            standout_f2: "Momentinė analizė",
+            standout_f3: "Masinis vaizdų įkėlimas",
+            standout_f4: "Sprendimo aprašymas",
+            standout_f5: "Analizės rezultatų istorija",
+            standout_f6: "Pažangus pikselių lygio aptikimas",
+            standout_f7: "Registracija nereikalinga",
+            stat_accuracy: "Tikslumas",
+            stat_checks: "Patikrinimai",
+            faq_title: "Dažniausiai Užduodami Klausimai",
+            faq_q1: "Koks yra aptikimo tikslumas?",
+            faq_a1: "Mūsų sistema pasiekia aukštą tikslumą derindama kelis DI modelius ir pikselių lygio analizę. Remiantis vidiniais testais, aptikimo tikslumas siekia maždaug 90% ar daugiau ir toliau gerėja integruojant naujus duomenis ir modelius.",
+            faq_q2: "Kiek laiko užtrunka, kol detektorius parodo rezultatus ir kodėl?",
+            faq_a2: "Aptikimas paprastai užtrunka vos kelias sekundes. Apdorojimo laikas priklauso nuo vaizdo dydžio ir sistemos apkrovos, tačiau mūsų optimizuotas vamzdynas užtikrina greitą ir efektyvią analizę nekompromituojant tikslumo.",
+            faq_q3: "Ar mano įkeltas vaizdas saugomas duomenų bazėje?",
+            faq_a3: "Ne, mums labai rūpi jūsų privatumas ir saugumas. Jūsų įkelti vaizdai niekada nėra saugomi ir nesiunčiami trečiosioms šalims.",
+            faq_q4: "Kokius vaizdų tipus galiu įkelti?",
+            faq_a4: "Galite įkelti dažniausius vaizdų formatus, tokius kaip JPG, PNG, WEBP, MOV ir MKV. Sistema veikia su daugybe vaizdų ir medijos iš socialinių tinklų, internetinių platformų ir naujienų šaltinių.",
+            faq_q5: "Kodėl detektorius gali klysti?",
+            faq_a5: "Nors mūsų sistema sukurta būti tikslia, nė vienas DI modelis nėra tobulas. Rezultatams gali turėti įtakos tokie veiksniai kaip vaizdo kokybė, suspaudimas, redagavimas ar labai pažangus DI generuotas turinys. Rekomenduojame naudoti įrankį kaip papildomą sprendimų paramos sistemą, ypač kritiniais atvejais.",
+            overlay_label: "Analizuojami vaizdai…",
+            overlay_sub: "Vykdoma pikselių lygio analizė",
+            footer_home: "Pagrindinis",
+            footer_results: "Mano Rezultatai",
+            footer_about: "Apie Mus",
+            footer_copy: "Autorinės teisės © 2026 APEX Software | Visos teisės saugomos",
+            usecases_title: "Kur DI vaizdų aptikimas svarbus",
+            uc1_title: "Žurnalistika ir žiniasklaida",
+            uc1_desc: "Patikrinkite vaizdus prieš publikavimą ir užkirkite kelią DI sukurtos dezinformacijos plitimui. Išlaikykite patikimumą ir saugokite auditorijos pasitikėjimą.",
+            uc2_title: "Kasdieniai vartotojai ir socialinė žiniasklaida",
+            uc2_desc: "Naudokite mūsų įrankį vaizdams, kuriuos matote socialiniuose tinkluose, žinutėse ar svetainėse, patikrinti. Įsitikinkite, kad tai, ką dalinate ir kuo pasitikite, yra tikra, o ne DI sukurtas ar suklastotas turinys.",
+            uc3_title: "Tapatybės ir dokumentų tikrinimas",
+            uc3_desc: "Aptinkite DI sukurtus asmens dokumentus ir suklastotus dokumentus. Sumažinkite sukčiavimo riziką registracijos, tikrinimo ir atitikties procesuose.",
+            uc4_title: "Švietimas ir moksliniai tyrimai",
+            uc4_desc: "Aptinkite DI sukurtus vaizdus akademiniuose darbuose ir mokslinių tyrimų medžiagoje. Skatinkite sąžiningumą ir užkirkite kelią sintetinio turinio piktnaudžiavimui.",
+            uc5_title: "El. prekyba ir mažmeninė prekyba",
+            uc5_desc: "Aptinkite suklastotas produktų nuotraukas ir DI sukurtus skelbimus. Užtikrinkite, kad klientai matytų autentišką vaizdinę informaciją, ir sumažinkite sukčiavimą internetinėse prekyvietėse.",
+            uc6_title: "Teisėsauga ir tyrimai",
+            uc6_desc: "Analizuokite skaitmeninius įrodymus ir identifikuokite suklastotus ar sintetinius vaizdus. Remkite tyrimus patikimais vizualinio patikrinimo įrankiais.",
+            analyzing_progress: (i, total) => `Analizuojamas vaizdas ${i} iš ${total}…`,
+            network_error: "Tinklo klaida. Bandykite dar kartą.",
+        }
+    };
+
+    let currentLang = localStorage.getItem("apexLang") || "en";
+
+    function applyTranslations(lang) {
+        const t = translations[lang];
+        if (!t) return;
+        currentLang = lang;
+        localStorage.setItem("apexLang", lang);
+
+        // Update all data-i18n elements
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+            const key = el.getAttribute("data-i18n");
+            if (t[key] !== undefined) {
+                el.innerHTML = t[key];
+            }
+        });
+
+        // Update html lang attribute
+        document.documentElement.lang = lang;
+
+        // Update header switcher display
+	const isLT = lang === "lt";
+	const headerLangFlag = document.getElementById("headerLangFlag");
+
+	if (headerLangFlag) {
+    		headerLangFlag.src = isLT
+        		? "/static/images/flags/lt.svg"
+        		: "/static/images/flags/us.svg";
+
+    	headerLangFlag.alt = isLT ? "Lithuanian" : "English";
+}
+
+        // Update footer lang display
+        const footerFlag = document.getElementById("footerFlag");
+        const footerCode = document.getElementById("footerLangCode");
+        if (footerFlag) footerFlag.textContent = isLT ? "🇱🇹" : "en";
+        if (footerCode) footerCode.textContent = isLT ? "LT" : "EN";
+
+        // Update active states in all dropdowns
+        document.querySelectorAll(".lang-option").forEach(opt => {
+            opt.classList.toggle("active", opt.dataset.lang === lang);
+        });
+    }
+
+    // Toggle dropdowns
+    function setupLangSwitcher(switcherId) {
+        const switcher = document.getElementById(switcherId);
+        if (!switcher) return;
+
+        switcher.addEventListener("click", function (e) {
+            e.stopPropagation();
+            // Close all other switchers
+            document.querySelectorAll(".lang-switcher, .footer-lang-switcher").forEach(s => {
+                if (s !== switcher) s.classList.remove("open");
+            });
+            switcher.classList.toggle("open");
+        });
+
+        switcher.querySelectorAll(".lang-option").forEach(opt => {
+            opt.addEventListener("click", function (e) {
+                e.stopPropagation();
+                applyTranslations(opt.dataset.lang);
+                switcher.classList.remove("open");
+            });
+        });
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener("click", function () {
+        document.querySelectorAll(".lang-switcher, .footer-lang-switcher").forEach(s => s.classList.remove("open"));
+    });
+
+    // ── Analyzing overlay ──────────────────────────────────────────
+    const overlay     = document.getElementById("analyzingOverlay");
+    const labelEl     = document.getElementById("analyzingLabel");
+    const subEl       = document.getElementById("analyzingSub");
+    const progressBar = document.getElementById("analyzingProgress");
+    const percentEl   = document.getElementById("analyzingPercent");
+
+    let currentPct  = 0;
+    let progressRAF = null;
+
+    function animateTo(target) {
+        if (progressRAF) cancelAnimationFrame(progressRAF);
+        function tick() {
+            currentPct += (target - currentPct) * 0.08;
+            if (Math.abs(target - currentPct) < 0.3) currentPct = target;
+            const pct = Math.round(currentPct);
+            progressBar.style.width = pct + "%";
+            percentEl.textContent   = pct + "%";
+            if (currentPct < target) progressRAF = requestAnimationFrame(tick);
+        }
+        progressRAF = requestAnimationFrame(tick);
+    }
+
+    function initMaskCanvas(img, canvas) {
+        const ctx = canvas.getContext("2d");
+        const maskData = JSON.parse(img.dataset.mask || "[]");
+        const wrapper = img.closest(".result-image-wrapper");
+        function draw() {
+            const imgRect  = img.getBoundingClientRect();
+            const wrapRect = wrapper.getBoundingClientRect();
+            canvas.width  = imgRect.width;
+            canvas.height = imgRect.height;
+            canvas.style.left   = (imgRect.left - wrapRect.left) + "px";
+            canvas.style.top    = (imgRect.top  - wrapRect.top)  + "px";
+            canvas.style.width  = imgRect.width  + "px";
+            canvas.style.height = imgRect.height + "px";
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const rows = maskData.length;
+            const cols = maskData[0]?.length || 0;
+            if (rows === 0 || cols === 0) return;
+            const cellW = canvas.width  / cols;
+            const cellH = canvas.height / rows;
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    const value = maskData[row][col];
+                    if (value > 0) {
+                        ctx.fillStyle = `rgba(255, 0, 0, ${Math.min(value * 0.6, 0.85)})`;
+                        ctx.fillRect(col * cellW, row * cellH, cellW, cellH);
+                    }
+                }
+            }
+        }
+        window.addEventListener("resize", draw);
+        if (img.complete) draw(); else img.onload = draw;
+    }
+
+    function buildResults(results) {
+        const track   = document.getElementById("resultsTrack");
+        const dots    = document.getElementById("resultsDots");
+        const section = document.getElementById("results");
+        track.innerHTML = "";
+        dots.innerHTML  = "";
+        results.forEach((r, i) => {
+            const slide = document.createElement("div");
+            slide.className = "result-slide";
+            slide.innerHTML = `
+                <div class="result-card-new">
+                    <div class="result-image-box result-image-wrapper">
+                        <img class="downloadable-result-image result-image"
+                             src="${r.url}" alt="Result image"
+                             data-mask='${JSON.stringify(r.mask)}'>
+                        <canvas class="mask-canvas"></canvas>
+                    </div>
+                    <div class="result-info-box">
+                        <div class="result-percentage">
+                            <span class="percent">${r.score}</span>
+                            <span class="label">/ AI probability</span>
+                        </div>
+                        <div class="result-block">
+                            <h3>Description</h3>
+                            <p>${r.description}</p>
+                        </div>
+                        <div class="result-buttons">
+                            <button type="button" class="delete-result-btn">Delete</button>
+                            		    <button type="button" class="download-btn">Download</button>
+                        </div>
+                    </div>
+                </div>`;
+            track.appendChild(slide);
+            const img    = slide.querySelector(".result-image");
+            const canvas = slide.querySelector(".mask-canvas");
+            initMaskCanvas(img, canvas);
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "dot" + (i === 0 ? " active" : "");
+            dot.dataset.index = i;
+            dots.appendChild(dot);
+        });
+        section.style.display = "";
+        currentSlide = 0;
+        updateSlider();
+        section.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function showError(msg) {
+        let box = document.getElementById("jsErrorBox");
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "jsErrorBox";
+            box.className = "error-box";
+            document.querySelector(".about-home-block").before(box);
+        }
+        box.textContent = msg;
+        box.style.display = "";
+        box.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.querySelector(".upload-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (!imageInput.files || imageInput.files.length === 0) return;
+
+        const files = Array.from(imageInput.files);
+        const total = files.length;
+
+        // Reset and show overlay
+        currentPct = 0;
+        progressBar.style.width = "0%";
+        percentEl.textContent   = "0%";
+        overlay.classList.add("is-visible");
+        document.getElementById("imagePreviews").style.opacity = "0";
+
+        const results  = [];
+        let   errorMsg = null;
+
+        for (let i = 0; i < files.length; i++) {
+            labelEl.textContent = t.analyzing_progress(i + 1, total);
+            subEl.textContent   = t.overlay_sub;
+
+            const fd = new FormData();
+            fd.append("image", files[i]);
+
+            try {
+                const resp = await fetch("/detect/single", { method: "POST", body: fd });
+                if (!resp.ok) {
+                    const data = await resp.json();
+                    errorMsg = data.error || t.network_error;
+                    break;
+                }
+                results.push(await resp.json());
+            } catch {
+                errorMsg = t.network_error;
+                break;
+            }
+
+            animateTo(Math.round(((i + 1) / total) * 100));
+            // Short pause so bar visually reaches the new value before the next label appears
+            if (i < files.length - 1) await new Promise(r => setTimeout(r, 400));
+        }
+
+        // Let bar finish before hiding
+        await new Promise(r => setTimeout(r, 500));
+        overlay.classList.remove("is-visible");
+        document.getElementById("imagePreviews").style.opacity = "1";
+
+        if (errorMsg) { showError(errorMsg); return; }
+        buildResults(results);
+
+        // Clear selected files so next analysis starts fresh
+        selectedFiles = [];
+        renderPreviews();
+        updateFileInput();
+    });
+    // ──────────────────────────────────────────────────────────────
+
+    const imageInput = document.getElementById("imageInput");
+    const imagePreviews = document.getElementById("imagePreviews");
+
+    let selectedFiles = [];
+
+    imageInput.addEventListener("change", function () {
+        Array.from(imageInput.files).forEach(file => {
+            const alreadyExists = selectedFiles.some(
+                existing =>
+                    existing.name === file.name &&
+                    existing.size === file.size &&
+                    existing.lastModified === file.lastModified
+            );
+
+            if (!alreadyExists) {
+                selectedFiles.push(file);
+            }
+        });
+
+        renderPreviews();
+        updateFileInput();
+    });
+
+    function renderPreviews() {
+        imagePreviews.innerHTML = "";
+
+        selectedFiles.forEach((file, index) => {
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                const previewContainer = document.createElement("div");
+                previewContainer.classList.add("preview-container");
+
+                const img = document.createElement("img");
+                img.src = e.target.result;
+                img.classList.add("preview-image");
+
+                const deleteBtn = document.createElement("span");
+                deleteBtn.classList.add("delete-btn");
+                deleteBtn.textContent = "×";
+
+                deleteBtn.onclick = function () {
+                    selectedFiles.splice(index, 1);
+                    renderPreviews();
+                    updateFileInput();
+                };
+
+                previewContainer.appendChild(img);
+                previewContainer.appendChild(deleteBtn);
+                imagePreviews.appendChild(previewContainer);
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function updateFileInput() {
+        const dataTransfer = new DataTransfer();
+        selectedFiles.forEach(file => dataTransfer.items.add(file));
+        imageInput.files = dataTransfer.files;
+    }
+
+    // Download result image
+    document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("download-btn")) {
+            const resultCard = e.target.closest(".result-card-new");
+            const img = resultCard.querySelector(".downloadable-result-image");
+
+            if (!img) return;
+
+            const link = document.createElement("a");
+            link.href = img.src;
+            link.download = `apex-result-${Date.now()}.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    });
+
+    // Delete result card
+    document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("delete-result-btn")) {
+            const slide = e.target.closest(".result-slide");
+            if (slide) {
+                slide.remove();
+                refreshSliderAfterDelete();
+            }
+        }
+    });
+
+    // Slider logic
+    const resultsTrack = document.getElementById("resultsTrack");
+    const prevResult = document.getElementById("prevResult");
+    const nextResult = document.getElementById("nextResult");
+    const resultsDots = document.getElementById("resultsDots");
+
+    let currentSlide = 0;
+
+    function getSlides() {
+        return document.querySelectorAll(".result-slide");
+    }
+
+    function getDots() {
+        return document.querySelectorAll(".results-dots .dot");
+    }
+
+    function updateSlider() {
+        const slides = getSlides();
+        const dots = getDots();
+
+        if (!resultsTrack || slides.length === 0) return;
+
+        if (currentSlide < 0) currentSlide = 0;
+        if (currentSlide > slides.length - 1) currentSlide = slides.length - 1;
+
+        resultsTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+        dots.forEach((dot, index) => {
+            dot.classList.toggle("active", index === currentSlide);
+        });
+
+        if (prevResult) prevResult.style.display = slides.length > 1 ? "flex" : "none";
+        if (nextResult) nextResult.style.display = slides.length > 1 ? "flex" : "none";
+        if (resultsDots) resultsDots.style.display = slides.length > 1 ? "flex" : "none";
+    }
+
+    function refreshSliderAfterDelete() {
+        const dotsContainer = document.getElementById("resultsDots");
+        const slides = getSlides();
+
+        if (dotsContainer) {
+            dotsContainer.innerHTML = "";
+            slides.forEach((_, index) => {
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.className = "dot";
+                if (index === 0) dot.classList.add("active");
+                dot.setAttribute("data-index", index);
+                dotsContainer.appendChild(dot);
+            });
+        }
+
+        if (currentSlide >= slides.length) {
+            currentSlide = slides.length - 1;
+        }
+        if (currentSlide < 0) {
+            currentSlide = 0;
+        }
+
+        updateSlider();
+    }
+
+    if (prevResult) {
+        prevResult.addEventListener("click", function () {
+            currentSlide--;
+            updateSlider();
+        });
+    }
+
+    if (nextResult) {
+        nextResult.addEventListener("click", function () {
+            currentSlide++;
+            updateSlider();
+        });
+    }
+
+    if (resultsDots) {
+        resultsDots.addEventListener("click", function (e) {
+            if (e.target.classList.contains("dot")) {
+                currentSlide = Number(e.target.dataset.index);
+                updateSlider();
+            }
+        });
+    }
+
+    updateSlider();
+    
+
+// ── Use-cases slider ──────────────────────────────────────────
+(function () {
+    const slides = document.querySelectorAll(".use-case-slide");
+    const dots = document.querySelectorAll("#ucDots .uc-dot");
+    const btnUp = document.getElementById("ucPrev");
+    const btnDn = document.getElementById("ucNext");
+
+    if (!slides.length) return;
+
+    let current = 0;
+
+    function showSlide(index) {
+        if (index < 0) index = slides.length - 1;
+        if (index >= slides.length) index = 0;
+
+        current = index;
+
+        slides.forEach((slide, i) => {
+            if (i === current) {
+                slide.classList.add("active");
+            } else {
+                slide.classList.remove("active");
+            }
+        });
+
+        dots.forEach((dot, i) => {
+            dot.classList.toggle("active", i === current);
+        });
+    }
+
+    btnUp?.addEventListener("click", () => showSlide(current - 1));
+    btnDn?.addEventListener("click", () => showSlide(current + 1));
+
+    dots.forEach((dot, i) => {
+        dot.addEventListener("click", () => showSlide(i));
+    });
+
+    showSlide(0);
+})();
+
+    // ─────────────────────────────────────────────────────────────
+    // FAQ accordion
+    document.querySelectorAll(".faq-item").forEach(item => {
+    const icon = item.querySelector(".faq-icon");
+    icon.textContent = "›";
+});
+
+document.querySelectorAll(".faq-question").forEach(button => {
+    button.addEventListener("click", function () {
+        const faqItem = this.closest(".faq-item");
+        const answer = faqItem.querySelector(".faq-answer");
+        const isActive = faqItem.classList.contains("active");
+
+        document.querySelectorAll(".faq-item").forEach(item => {
+            item.classList.remove("active");
+            item.querySelector(".faq-answer").style.maxHeight = null;
+            item.querySelector(".faq-icon").textContent = "›";
+        });
+
+        if (!isActive) {
+            faqItem.classList.add("active");
+            answer.style.maxHeight = answer.scrollHeight + "px";
+            faqItem.querySelector(".faq-icon").textContent = "⌄";
+        }
+    });
+});
+
+window.addEventListener("load", () => {
+    document.querySelectorAll(".result-image-wrapper").forEach(wrapper => {
+        const img    = wrapper.querySelector(".result-image");
+        const canvas = wrapper.querySelector(".mask-canvas");
+        if (img && canvas) initMaskCanvas(img, canvas);
+    });
+
+    // Init lang switchers
+    setupLangSwitcher("headerLangSwitcher");
+    setupLangSwitcher("footerLangSwitcher");
+
+    // Apply saved language
+    applyTranslations(currentLang);
+});
+</script>
+
+<footer class="apex-footer">
+    <div class="footer-top-wave"></div>
+
+    <div class="footer-inner">
+        <div class="footer-nav-pill">
+            <a href="#home" data-i18n="footer_home">Home</a>
+            <a href="#results" data-i18n="footer_results">My Results</a>
+            <a href="/about" data-i18n="footer_about">About Us</a>
+            <div class="footer-lang-switcher lang-switcher" id="footerLangSwitcher">
+                <span id="footerFlag">en</span>
+                <span id="footerLangCode">EN</span>
+                <span class="nav-arrow">⌄</span>
+                <div class="lang-dropdown footer-lang-dropdown">
+                    <div class="lang-option active" data-lang="en">EN</div>
+                    <div class="lang-option" data-lang="lt">LT</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-big-text">APEX SOFTWARE</div>
+
+        <p class="footer-copy" data-i18n="footer_copy">
+            Copyright © 2026 APEX Software | All Rights Reserved
+        </p>
+    </div>
+</footer>
+</body>
+</html>
